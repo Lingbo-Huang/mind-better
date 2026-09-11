@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>思维游戏（海龟汤/情境谜题）产品与素材调研报告</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--fg:#e8e6e3;--muted:#9a958c;--accent:#e8b34b;--line:#2a2e38}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",serif}
+.wrap{max-width:880px;margin:0 auto;padding:48px 24px 96px}
+h1{font-size:2.2rem;line-height:1.3;border-bottom:2px solid var(--accent);padding-bottom:16px;margin-bottom:8px}
+h2{font-size:1.5rem;margin-top:2.5em;padding-left:12px;border-left:4px solid var(--accent)}
+h3{font-size:1.15rem;color:var(--accent);margin-top:2em}
+h4{font-size:1rem;color:var(--accent)}
+blockquote{margin:1.2em 0;padding:14px 18px;background:var(--card);border-left:4px solid var(--accent);border-radius:0 8px 8px 0;color:var(--muted)}
+table{border-collapse:collapse;width:100%;margin:1.2em 0;font-size:.92rem;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--card);color:var(--accent);white-space:nowrap}
+tr:nth-child(even){background:rgba(255,255,255,.02)}
+code{background:var(--card);padding:2px 7px;border-radius:5px;font-family:"SF Mono",Menlo,monospace;font-size:.88em;color:#f0c674}
+pre{background:var(--card);padding:18px;border-radius:10px;overflow-x:auto;border:1px solid var(--line)}
+pre code{background:none;padding:0}
+a{color:var(--accent);text-decoration:none;border-bottom:1px dotted var(--accent)}
+hr{border:none;border-top:1px solid var(--line);margin:3em 0}
+ul,ol{padding-left:1.4em}
+li{margin:.35em 0}
+strong{color:#fff}
+.badge{display:inline-block;background:var(--accent);color:#111;font-weight:700;padding:2px 10px;border-radius:99px;font-size:.8rem}
+@media print{body{background:#fff;color:#000} }
+</style></head><body><div class="wrap">
+<h1>思维游戏（海龟汤/情境谜题）产品与素材调研报告</h1>
+<blockquote>版本：v1.0 ｜ 日期：2026-09-11 ｜ 调研范围：12+ 开源/商业项目、素材渠道、变现模式、内容生产管线<br>关联文档：<code>docs/ref/开源项目索引.md</code>、<code>docs/design/产品设计文档.md</code>、<code>docs/business/盈利模式规划.md</code></blockquote>
+<hr>
+<h2>0. TL;DR（一页结论）</h2>
+<ol><li><strong>这个赛道已被验证但远未饱和。</strong> 中文圈已有出前一汤（haiguitang.net，Web+iOS+安卓+付费会员）、《海龟蘑菇汤》（盏灯工作室，Steam+手游，采访公开承认 AI 创作不够悬疑、靠征稿+人工）、心跳海龟汤 App 等产品；开源圈 2025-2026 年密集出现了 10+ 个 AI 海龟汤项目（鱼皮教程项目 ⭐105、haiguitang-coop ⭐24 等）。需求真实存在，但还没有出现"垄断级"产品。</li><li><strong>素材不需要逐个看视频手打。</strong> 素材获取有 5 条合规路径：公版经典题、开放数据集、征稿、UGC、AI 生成+人工润色。<strong>直接抓取/搬运"葬经人"等博主的内容属于侵权，不可作为产品题库来源</strong>——博主的视频本身也是对经典题的二次演绎，我们应该回到上游（经典题库+原创），而不是抄下游。</li><li><strong>AI 主持已成熟，AI 出题尚需人工兜底。</strong> 几乎所有项目都验证了"AI 当主持人回答 是/否/无关"非常稳定；而 AI 自动出题目前只有 astrbot 插件做了完整的多重质检管线（自检→独立审核→相似度去重→退稿重写），值得参考但仍需人工抽检。</li><li><strong>形态建议：PWA 优先，不做重 App 先行。</strong> PWA = 免安装、可生成桌面图标、可分享二维码、可离线，同时拥有后台管理网站；原生 App 后置（出海前一汤就是 Web 验证后再出 iOS/安卓）。</li><li><strong>变现已验证的主路径：会员订阅 + 付费题库包 + B 端授权</strong>，纯广告模式被《海龟蘑菇汤》团队公开证伪（"收入杯水车薪，后来取消广告"）。</li></ol>
+<hr>
+<h2>1. 这个品类到底是什么：从"海龟汤"到第一性原理</h2>
+<h3>1.1 品类定义</h3>
+<p>情境猜谜（Situation Puzzle）/ 水平思考谜题（Lateral Thinking Puzzle），中文俗称"海龟汤"：</p>
+<ul><li>出题者给出一个表面荒诞的事件（<strong>汤面</strong>）</li><li>玩家只能提"是/否"类封闭问题，主持人只回答 <strong>是 / 不是 / 是也不是 / 无关</strong></li><li>玩家逐步逼近完整真相（<strong>汤底</strong>）</li><li>核心乐趣 = <strong>"原来还能这么想"的认知反转快感</strong>（Aha moment）</li></ul>
+<h3>1.2 第一性原理拆解：用户到底在买什么？</h3>
+<table><thead><tr><th>层次</th><th>用户真实需求</th><th>对设计的含义</th></tr></thead><tbody><tr><td>表层</td><td>玩个推理小游戏</td><td>门槛低、随时开局</td></tr><tr><td>中层</td><td>"我变聪明了"的感觉、和朋友破冰</td><td>进度可视化、多人协作、社交货币</td></tr><tr><td>深层</td><td>打破思维定势的心智训练</td><td>"思维模式标签化"、可炫耀可分享的"认知成就"</td></tr></tbody></table>
+<p><strong>关键结论（回应你的问题 1）：不一定非得是"谜题+答案+三条提示"的经典海龟汤形式。</strong> 经典形式只是"制造认知反转"的一种载体。我们必须保留的内核是：</p>
+<ul><li><strong>信息差</strong>（汤面制造了不合常理的悬念）</li><li><strong>可逼近性</strong>（通过有限操作逐步消除信息差，而不是直接看答案）</li><li><strong>反转落点</strong>（真相既出乎意料、又在逻辑之中）</li></ul>
+<p>载体可以是：是非问答（经典）、线索卡拼凑（类似《深汤 THE BLACK SOUP》的证据链结案）、多选分支审讯、限时搜证、双人 AI 共猜竞赛（haiguitang-coop 模式）等。<strong>MVP 用经典是非问答（用户教育成本最低），把"结案方式"做成差异化。</strong></p>
+<hr>
+<h2>2. 开源项目调研（9 个项目逐一分析）</h2>
+<blockquote>详细索引见 <code>docs/ref/开源项目索引.md</code>。此处给出"学什么、不学什么"的判断。</blockquote>
+<h3>2.1 项目总览表</h3>
+<table><thead><tr><th>项目</th><th>Stars</th><th>技术栈</th><th>协议</th><th>定位</th><th>对我们的价值</th></tr></thead><tbody><tr><td><a href="https://github.com/liyupi/yuhaigui-ai-game" target="_blank">liyupi/yuhaigui-ai-game</a></td><td>⭐105</td><td>SpringBoot+Vue3+MySQL</td><td>⚠️ 无 License</td><td>鱼皮教学项目：AI 主持人对话+历史记录</td><td>理解最小闭环：AI 主持+会话持久化；⚠️ 无协议不可直接抄代码，只学思路</td></tr><tr><td><a href="https://github.com/AZHi-xinxin/haiguitang-coop" target="_blank">AZHi-xinxin/haiguitang-coop</a></td><td>⭐24</td><td>Next.js 前端 + Python 后端 + MCP</td><td>MIT（代码）+ CC BY 4.0（示例题）</td><td>人机共猜：人+AI 轮流提问、评分、揭底</td><td><strong>最有参考价值</strong>：题库 schema、防泄漏架构、题库版权处理规范</td></tr><tr><td><a href="https://github.com/wangyafu/haiguitangmcp" target="_blank">wangyafu/haiguitangmcp</a></td><td>⭐12</td><td>Python + MCP Server</td><td>⚠️ 无 License</td><td>让任意 LLM 客户端变身海龟汤主持人</td><td>35 道经过社区评分的精选题（含作者整理的海龟汤模拟器 hgtang.com 评分数据）</td></tr><tr><td><a href="https://github.com/mumuhaha487/Turtle_Soup" target="_blank">mumuhaha487/Turtle_Soup</a></td><td>⭐7</td><td>Flask+Socket.IO+原生JS</td><td>⚠️ 无 License</td><td>多人实时房间+AI 主持+故事广场+管理后台</td><td><strong>功能最像我们的目标形态</strong>：6 位邀请码、房间群聊、@提及、故事广场 UGC、管理员后台</td></tr><tr><td><a href="https://github.com/xxtg666/nonebot-plugin-ai-turtle-soup" target="_blank">xxtg666/nonebot-plugin-ai-turtle-soup</a></td><td>⭐7</td><td>Python/NoneBot2</td><td>MIT</td><td>QQ 机器人插件：双 API 架构（出题/裁判分离）</td><td><strong>双模型分工</strong>（创造力模型出题、准确性模型裁判）+ 本地题库 JSON 格式</td></tr><tr><td><a href="https://github.com/tniany/astrbot_plugin_turtle_soup" target="_blank">tniany/astrbot_plugin_turtle_soup</a></td><td>⭐4</td><td>Python/AstrBot</td><td>⚠️ 无 License</td><td>QQ 机器人插件：<strong>全自动出题质量管线</strong></td><td><strong>AI 出题工程化标杆</strong>：机制蓝图→因果链→追问路径→替代解释→提示梯度自检→独立 LLM 审核→相似度≥68% 拒稿→退稿重写</td></tr><tr><td><a href="https://github.com/wangyufanshuai/turtle-soup" target="_blank">wangyufanshuai/turtle-soup</a>（深汤 THE BLACK SOUP）</td><td>⭐3</td><td>Next.js + Web Worker + IndexedDB + PWA</td><td>MIT</td><td>中文离线 PWA：<strong>84 案纯确定性推理</strong>，AI 只做表达不判定真相</td><td>另一条路线：确定性规则引擎（不靠 AI 裁判，零幻觉）；反泄漏架构（汤底只存 Worker）</td></tr><tr><td><a href="https://github.com/fffonion/TurtleBench" target="_blank">fffonion/TurtleBench</a></td><td>⭐2</td><td>Python + Hermes Agent</td><td>MIT</td><td>LLM 海龟汤能力评测基准</td><td>评测思路：12 题×3 难度、mailbox 协议、按 token 成本出报告——可用于我们选型/监控主持模型质量</td></tr><tr><td><a href="https://github.com/Ziyi-ZHU-1027/turtle-soup-game" target="_blank">Ziyi-ZHU-1027/turtle-soup-game</a></td><td>⭐2</td><td>Vue3+Express+Supabase+DeepSeek/Claude</td><td>⚠️ 无 License</td><td>全栈 Web：AI 主持+破案进度条+关键线索面板+新手引导+管理后台</td><td><strong>交互细节最全</strong>：0-100% 破案进度条、关键线索自动收集、4 阶段新手引导、confetti 庆祝</td></tr></tbody></table>
+<h3>2.2 关键架构模式总结（从 9 个项目提炼）</h3>
+<ol><li><strong>汤底永不进前端</strong>：haiguitang-coop 与《深汤》都把汤底隔离在后端私有目录或 Web Worker，前端只拿"玩家投影"。这是防剧透+防爬题库的基本要求。</li><li><strong>AI 角色分层</strong>：出题（创造力）/ 裁判（准确性）/ 润色（表达）三种角色最好用不同模型或不同 prompt 分离。Ziyi-ZHU 用 Claude(Architect)+DeepSeek(Host) 双层；nonebot 插件用 GENERATE/JUDGE 双配置。</li><li><strong>回答收敛到有限集合</strong>：是/不是/是也不是/不重要（haiguitangmcp 加了第四种"是也不是"，值得采用，可显著降低玩家挫败感）。</li><li><strong>判定不看逐字匹配看关键要素</strong>：mumuhaha487 用"胜利条件核心要点覆盖"、nonebot 用"关键因果点评分达阈值通关"、haiguitang-coop 用 4-6 条 key_elements 命中数——<strong>这一点所有项目已收敛成共识，我们直接采用</strong>。</li><li><strong>会话上下文窗口 ~20 轮</strong>（mumuhaha487 的实践值），再长用摘要压缩。</li></ol>
+<h3>2.3 无 License 风险提醒</h3>
+<p>9 个项目中只有 4 个有开源协议（haiguitang-coop/深汤/TurtleBench/nonebot 插件为 MIT）。<strong>没有 License 的仓库默认保留所有权利</strong>——可以读、可以学思路，但不能逐行抄代码。我们的 MVP 将以 MIT 项目为基座（或自研），并对所有借鉴部分做来源标注。</p>
+<hr>
+<h2>3. 商业产品调研（非开源）</h2>
+<h3>3.1 出前一汤（haiguitang.net / turtlenoir.com）</h3>
+<ul><li><strong>形态</strong>：PWA + iOS App（App Store id 6758731270）+ 安卓 APK，中英繁三语站群（haiguitang.net 中文 / turtlenoir.com 英文+日文）</li><li><strong>核心功能</strong>：AI 主持 24h、数百道题库、单人推理、最多 10 人联机房间、难度/题材/评分榜单分栏</li><li><strong>变现</strong>：基础免费 + <strong>付费会员解锁高级功能</strong></li><li><strong>SEO 打法值得抄</strong>：做了大量长尾专题页（/rules、/classic、/haiguitang-easy、/haiguitang-hard、"海龟汤良题榜单"），把"海龟汤"关键词矩阵吃得很干净</li><li><strong>对我们的启示</strong>：① Web 先行、App 后置的路径已被验证；② 双语/多语站点是真实需求（他们连日文站都做了）；③ 内容分栏运营（简单题/难题/良题榜）是低成本高回报的留存手段</li></ul>
+<h3>3.2 《海龟蘑菇汤》（盏灯工作室，Steam+手游）</h3>
+<ul><li>72 篇汤面，Steam 好评率极高，是中文圈最知名的商业化海龟汤单机</li><li>团队采访关键信息：① <strong>试过 AI 创作，认为"不够悬疑"，最终靠征稿+人工创作</strong>；② <strong>试过广告变现，"收入杯水车薪"后取消广告</strong></li><li><strong>对我们的启示</strong>：内容质量是壁垒，AI 只能辅助不能替代；纯 IAA（广告变现）在此品类走不通，必须做 IAP（内购/订阅）</li></ul>
+<h3>3.3 其他</h3>
+<ul><li><strong>《你已经猜到结局了吗》</strong>：问题列表式单人解谜，验证了"轻交互闯关"形态</li><li><strong>《还有一个问题》（Steam）</strong>：64 谜题+内置编辑器+创意工坊 UGC</li><li><strong>心跳海龟汤 App</strong>：社交+推理+VIP 会员制，增长一般（反面教材：定位偏社交导致两头不靠）</li><li><strong>mumuhaha487 的 demo（turtle.vmss.cn）</strong>：目前已 502，侧面说明纯个人服务器项目生命力脆弱，需要低运维成本架构（PWA+Serverless）</li></ul>
+<hr>
+<h2>4. 素材从哪来：5 条合规路径 + 1 条高压线</h2>
+<h3>4.1 ⛔ 高压线先说</h3>
+<p><strong>不要爬取/搬运"葬经人"或任何博主的内容进题库。</strong> 理由：</p>
+<ul><li>视频文案是有著作权的作品，"AI 改写洗稿"不改变侵权性质；</li><li>小红书用户协议禁止爬虫，xsec_token 机制就是反爬；</li><li>这类账号本身就是把公版经典题视频化，我们完全可以回到上游拿同一批素材，没必要承担法律风险。</li></ul>
+<p>观察结论：<strong>"葬经人"的内容 = 经典海龟汤/都市传说/悬案的"视频化演绎"，素材源头是公版内容，他加了讲述风格。</strong> 我们能合法拿到同样的源头素材。</p>
+<h3>4.2 五条合规路径（按启动顺序）</h3>
+<table><thead><tr><th>优先级</th><th>路径</th><th>说明</th><th>成本</th><th>风险</th></tr></thead><tbody><tr><td>P0</td><td><strong>公版经典题整理</strong></td><td>流传 10 年+ 的经典题（电梯、三扇门、半夜镜子等）属于事实层面的公共知识；网络上的合集只能参考题目存在，<strong>汤面汤底的文字必须由我们重写</strong></td><td>低</td><td>低（重写后即原创表达）</td></tr><tr><td>P0</td><td><strong>AI 生成 + 人工润色</strong></td><td>参考 astrbot 插件的多重质检管线批量生成，人工终审。适合快速铺量到 300-500 题</td><td>中（token 费+人工）</td><td>中（质量不稳定，必须人工终审）</td></tr><tr><td>P1</td><td><strong>征稿</strong></td><td>小红书/微博/豆瓣发征稿令，"采用即赠会员/署名"。市价：单条原创汤几十~上千元（有作者向小程序/卡牌厂商授权的先例）</td><td>中</td><td>低</td></tr><tr><td>P1</td><td><strong>UGC 投稿</strong></td><td>产品内"我要出题"，审核制。参考 mumuhaha487 的"故事广场"+《还有一个问题》的创意工坊</td><td>低</td><td>中（审核成本、低质内容）</td></tr><tr><td>P2</td><td><strong>书籍/数据集</strong></td><td>Paul Sloane《Lateral Thinking Puzzlers》(1992)；日本《推理クイズ道場 ウミガメのスープ》(2004)（中译《水平思考猜谜120题》）；AgentBench、mazzzystar Turtle Benchmark（32 故事+2.6 万真人提问标注）</td><td>低</td><td>⚠️ 书籍内容有版权，只能学习出题结构，题面必须原创重写</td></tr></tbody></table>
+<h3>4.3 题库数据格式（直接定稿，合并三个开源项目的最佳实践）</h3>
+<p>以 haiguitang-coop 的 <code>soup.schema.json</code> 为基底（它最严谨：schema 校验+distribution 字段+key_elements 4-6 条+三条阶梯提示），融合 nonebot 的 <code>supplementary_info</code>（10-12 条主持人应答事实依据）：</p>
+<pre><code>{
+  &quot;id&quot;: &quot;soup_0001&quot;,
+  &quot;title&quot;: &quot;备用钥匙&quot;,
+  &quot;difficulty&quot;: &quot;中等&quot;,
+  &quot;soup_face&quot;: &quot;玩家开局可见的汤面&quot;,
+  &quot;soup_bottom&quot;: &quot;仅后端的完整真相&quot;,
+  &quot;key_elements&quot;: [&quot;4~6条互相独立的评分关键事实点&quot;],
+  &quot;supplementary_info&quot;: [&quot;10~12条主持人判定用的事实依据&quot;],
+  &quot;hints&quot;: [&quot;方向级&quot;, &quot;缩范围级&quot;, &quot;接近转折级&quot;],
+  &quot;tags&quot;: [&quot;日常&quot;, &quot;逻辑&quot;],
+  &quot;content_rating&quot;: &quot;general|horror|dark&quot;,
+  &quot;lang&quot;: { &quot;zh-CN&quot;: &quot;...&quot;, &quot;zh-HK&quot;: &quot;...&quot;, &quot;en&quot;: &quot;...&quot; },
+  &quot;source&quot;: { &quot;type&quot;: &quot;original|rewrite|commissioned|ugc&quot;, &quot;author&quot;: &quot;...&quot;, &quot;license&quot;: &quot;...&quot; },
+  &quot;distribution&quot;: &quot;private&quot;,
+  &quot;content_version&quot;: 1
+}</code></pre>
+<p>字段设计理由：</p>
+<ul><li><code>key_elements</code> 用于通关判定（命中阈值即通关，不要求逐字）</li><li><code>supplementary_info</code> 喂给 AI 主持人做裁定依据（防幻觉的关键）</li><li><code>hints</code> 固定三条阶梯式（社区共识）</li><li><code>source</code> + <code>distribution</code>：从第一天就记录版权来源，避免日后合规暴雷（haiguitang-coop 文档的血的教训：整理无授权合集即使加"侵删"也是侵权）</li><li><code>content_rating</code>：内容分级，血腥/恐怖类单独标记（国内监管敏感点，见 §6）</li></ul>
+<h3>4.4 防剧透工作流（采纳 haiguitang-coop 的整理端/游戏端 AI 隔离方案）</h3>
+<p>整理素材的 AI 与对玩家服务的 AI 必须隔离：不用同一对话、不共享记忆文件、整理端只输出 JSON 到私有目录、自动校验程序只打印数量不打印内容。参与测试的真人玩家不看题库 JSON。</p>
+<hr>
+<h2>5. 产品形态决策（回应你的问题 4 和 6）</h2>
+<h3>5.1 PWA 是什么？</h3>
+<p>PWA（Progressive Web App）= 用网页技术做的"准 App"：</p>
+<ul><li>用户扫码/点链接 → 浏览器打开 → 可"添加到主屏幕"获得图标 → 点开是全屏体验，可离线</li><li><strong>不需要上架应用商店</strong>、不需要下载安装、分享传播零摩擦（二维码天然支持）</li><li>iOS/安卓都支持（iOS 的推送能力稍弱，但对我们品类够用）</li></ul>
+<h3>5.2 载体矩阵（推荐）</h3>
+<table><thead><tr><th>载体</th><th>角色</th><th>优先级</th></tr></thead><tbody><tr><td><strong>PWA（玩家端）</strong></td><td>主战场：闯关+多人房间+AI 主持+分享裂变</td><td>P0</td></tr><tr><td><strong>后台管理网站</strong></td><td>内部用：用户行为看板、关卡/题库上传审核、用户管理、数据报表</td><td>P0</td></tr><tr><td><strong>原生 App（iOS/安卓）</strong></td><td>后置，等 PWA 验证留存后，用 Capacitor/Tauri 套壳上架，吃商店流量</td><td>P2</td></tr><tr><td><strong>小程序（微信/抖音）</strong></td><td>可选增量渠道，分享裂变最强但要过审，恐怖内容受限</td><td>P2</td></tr></tbody></table>
+<p>结论与出前一汤的路径一致：Web/PWA 验证 → App 承接。<strong>你不需要在"网站还是 App"之间二选一，PWA 一套代码两者兼得，管理后台就是"网站"的另一半。</strong></p>
+<h3>5.3 闯关+社交：玩法结构建议</h3>
+<ul><li><strong>主线：闯关地图</strong>（你要的"类似消消乐"）：章节制（章节=一种思维陷阱主题：确认偏误、因果倒置、幸存者偏差、语义陷阱…），每关一汤，三星评价（少提问、不用提示、一次结案）</li><li><strong>副线：多人房间 + AI 主持人</strong>（mumuhaha487 已验证的形态：6 位邀请码、房间群聊、@提及）</li><li><strong>差异化功能：双人共猜赛</strong>（haiguitang-coop 启发：你和 AI 各猜一半，比谁先用更少问题破案——"人机和棋"是天然话题点）</li><li><strong>每日一汤</strong>：全球同题+排行榜（Wordle 模式，已验证的日活引擎）</li></ul>
+<hr>
+<h2>6. 传播学/增长设计（回应你的问题 5）</h2>
+<table><thead><tr><th>机制</th><th>原理</th><th>具体设计</th></tr></thead><tbody><tr><td><strong>结果炫耀卡</strong></td><td>社交货币/炫耀心理</td><td>破案后生成海报："我用 7 个问题破获了 89% 人卡住的汤" + 二维码</td></tr><tr><td><strong>思维模式图鉴</strong></td><td>收集欲 + 自我认知</td><td>每关揭示"你被哪种思维陷阱困住了"，集齐"认知偏差图鉴"</td></tr><tr><td><strong>卡住求助分享</strong></td><td>损失厌恶 + 求助裂变</td><td>"这道汤难倒了 12 万人——@好友 帮我" 一键转发，好友点进来直接接力</td></tr><tr><td><strong>段位/身份锚定</strong></td><td>身份象征（你提的相亲梗是对的思路）</td><td>"汤力值"等级 + 朋友圈可晒的段位证书；慎用相亲类冒犯性文案，改成"据说只有 3% 的人能通关第 50 关"</td></tr><tr><td><strong>双人 CP 共猜</strong></td><td>关系绑定</td><td>"默契考验"：两人各拿一半线索，必须交流才能破案——天然适配情侣/破冰场景</td></tr><tr><td><strong>每日一汤社交压力</strong></td><td>连续签到 + 同侪压力</td><td>好友 streak 可见，断签提醒</td></tr></tbody></table>
+<p>内容调性上，"葬经人"验证了<strong>悬疑+冷知识+第一人称讲述</strong>的钩子公式（"我昨天在电梯里遇到了一个死了三年的人"），这套钩子文案体系可以用在我们的题目预告卡和分享卡上——<strong>学钩子结构，不抄具体内容</strong>。</p>
+<hr>
+<h2>7. 三语本土化策略（回应你的问题 3）</h2>
+<table><thead><tr><th>语言</th><th>策略</th><th>备注</th></tr></thead><tbody><tr><td>简中</td><td>主战场，悬疑/冷知识/日常脑洞</td><td>内容合规红线：血腥（红汤/黑汤）单独分级、未成年人保护模式</td></tr><tr><td>繁中/粤语</td><td><strong>不是翻译，是重写</strong>：用香港语境重写场景（茶餐厅、屋邨、地铁），粤语配音+书面粤字选项</td><td>参考出前一汤做了繁体站；粤语人群消费力强，差异化空间最大</td></tr><tr><td>英文</td><td>走 turtlenoir 路线："murder mystery / lateral thinking"关键词，西方经典题源更老更公版</td><td>欧美有 lateral thinking puzzle 的成熟玩家社区（Reddit r/puzzles 等）</td></tr></tbody></table>
+<p>执行管线：AI 初译 → 母语者体验提意见 → 沉淀《本土化规则手册》（禁忌、场景替换表、梗库）→ 规则喂回 AI 半自动化。完全自动化不可靠，保留人工终审位。</p>
+<hr>
+<h2>8. 变现模式对比（详见 <code>docs/business/盈利模式规划.md</code>）</h2>
+<table><thead><tr><th>模式</th><th>验证情况</th><th>判断</th></tr></thead><tbody><tr><td>会员订阅（去广告+全部题库+每日更新）</td><td>出前一汤、心跳海龟汤在用</td><td>✅ 主路径</td></tr><tr><td>付费题库包/章节解锁（¥6-18/包）</td><td>剧本杀 App 已验证</td><td>✅ 主路径</td></tr><tr><td>UGC 分成（用户出题，玩家付费玩，平台抽成）</td><td>创意工坊模式</td><td>✅ 长期生态，比例建议平台 30%（而非 70%，见设计文档理由）</td></tr><tr><td>B 端授权（题库授权给剧本杀店/卡牌/教培）</td><td>有成熟市价</td><td>✅ 增量收入</td></tr><tr><td>广告 IAA</td><td>《海龟蘑菇汤》公开证伪</td><td>❌ 只作辅助，不当支柱</td></tr></tbody></table>
+<hr>
+<h2>9. 风险清单</h2>
+<ol><li><strong>版权风险</strong>：题库是核心资产也是核心风险。对策：来源字段+原创/授权/公版重写三轨制+隔离工作流（§4）。</li><li><strong>内容监管</strong>：恐怖血腥题在国内平台的审核风险（福州市教育局曾对海龟汤卡牌发函的先例）。对策：内容分级+青少年模式+敏感词过滤。</li><li><strong>AI 成本失控</strong>：每局 50 问×N 用户的 token 成本。对策：本地题库出题（零生成成本）+裁判用小模型+追问限速+免费用户每日限额。</li><li><strong>AI 裁判幻觉</strong>：主持人乱答毁体验。对策：supplementary_info 事实约束+《深汤》式确定性规则引擎作为高难度关卡的备选方案。</li></ol>
+<hr>
+<h2>10. 建议的下一步（MVP 排期）</h2>
+<ul><li>Week 1：技术基座搭建（PWA + 后台管理 + 题库 schema + AI 主持双模型管线），可参考组合：haiguitang-coop(MIT) 前端思路 + mumuhaha487 房间设计 + astrbot 出题管线</li><li>Week 2：首批 100 题入库（30 公版重写 + 50 AI 生成人工润色 + 20 征稿）</li><li>Week 3：闯关主线 + 破案进度条 + 结果炫耀卡 + 每日一汤</li><li>Week 4：多人房间 + 内测 50 人 + 数据看板上线</li></ul>
+<hr><p style="color:var(--muted);font-size:.85rem">Mind Better · 调研报告 v1.0 · 2026-09-11</p>
+</div></body></html>

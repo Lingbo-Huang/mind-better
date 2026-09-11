@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+data/private/**
+!data/private/.gitkeep
+.env
+*.log
