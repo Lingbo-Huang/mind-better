@@ -19,7 +19,6 @@ export const RemotionRoot: React.FC = () => {
         fps={30}                    // 帧率
         width={1080}                // 竖屏宽
         height={1920}               // 竖屏高
-        defaultProps={{ puzzle: pirate001 }}      // 默认传入的数据
       />
     </>
   );

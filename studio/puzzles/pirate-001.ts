@@ -5,6 +5,7 @@
  * 写错字段名或类型，编辑器会立刻报错。这就是"用类型保护数据"。
  */
 import type { Puzzle } from "../src/types/puzzle";
+import { makeFlyingCoins } from "../src/components/FlyingCoins";
 
 export const pirate001: Puzzle = {
   id: "pirate-001",
@@ -96,6 +97,8 @@ export const pirate001: Puzzle = {
       ],
       narration: "A 给自己留九十七枚，方案，通过！",
       durationInFrames: 120,
+      // 【逃生口演示】金币一枚枚飞到主角 A 手里（纯代码动画）
+      customRender: makeFlyingCoins(6, 40, 360),
     },
   ],
 };

@@ -16,6 +16,13 @@ export interface Scene {
   narration: string;
   /** 这一幕持续帧数（30fps 下，90 = 3 秒）。后续配音接入后会按语音时长自动调整 */
   durationInFrames: number;
+  /**
+   * 【逃生口】这一幕专属的自定义动画。
+   * 当 cast 数据描述不了你想要的特殊动画时，直接写一个函数返回画面。
+   * 引擎检测到 customRender 存在时，会把它叠加渲染在标准 cast 之上。
+   * 这就是"代码驱动"的入口：数据负责批量，代码负责灵活。
+   */
+  customRender?: (frame: number) => import("react").ReactNode;
 }
 
 /** 一个出场成员（角色或道具），以及它这一幕的状态 */

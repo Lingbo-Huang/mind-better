@@ -18,7 +18,7 @@
 | 02 | `02-题库数据模型.md` | 用 TS 接口定义"题目/角色/分镜" | interface、类型即文档 |
 | 03 | `03-素材库与SVG部件.md` | SVG 部件 + _rig.json 装配 | 模块化、数据驱动 |
 | 04 | `04-Remotion入门第一个镜头.md` | Composition、序列、让小人动起来 | Remotion 核心概念、插值动画 |
-| 05 | `05-让SVG小人听代码指挥.md` | 读取 _rig.json 驱动部件 | props、组件化、数据驱动动画 |
+| 05 | `05-代码驱动与逃生口.md` | customRender、数据vs代码、customRender 实战 | 代码驱动、frame 思维、Remotion 序列化坑 |
 | 06 | `06-字幕与音画同步.md` | 字幕时间轴、对齐语音 | 时间轴思维、序列编排 |
 | 07 | `07-配音接入(MiMo).md` | 调 TTS、得到音频+时间戳 | 异步、API 调用、音频处理 |
 | 08 | `08-合成输出MP4与分享卡.md` | FFmpeg 合成、CLI 命令、分享卡 | 命令行工具、流水线 |

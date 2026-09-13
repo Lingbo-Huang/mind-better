@@ -42,7 +42,14 @@ export const ScenePlayer: React.FC<{ scene: Scene; theme?: string }> = ({
         <CastView key={i} member={member} index={i} frame={frame} fps={fps} />
       ))}
 
-      {/* 3. 底部字幕 */}
+      {/* 3. 【逃生口】自定义动画层：数据描述不了时，直接吃代码 */}
+      {scene.customRender && (
+        <div style={{ position: "absolute", inset: 0 }}>
+          {scene.customRender(frame)}
+        </div>
+      )}
+
+      {/* 4. 底部字幕 */}
       <div style={{ opacity: subtitleOpacity }}>
         <Subtitle text={scene.narration} />
       </div>
