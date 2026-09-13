@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>思维死局</title>
+<style>
+:root{--bg:#07080b;--bg2:#101218;--card:#15171f;--line:#23262f;--fg:#eae6de;--muted:#8f8a80;--accent:#d4a24a;--accent2:#c0392b;--good:#5aa06a;--red:#c0392b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",serif;overscroll-behavior:none}
+body{max-width:820px;margin:0 auto;display:flex;flex-direction:column;min-height:100dvh}
+header{padding:14px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(0,0,0,.4),transparent);position:sticky;top:0;z-index:20;backdrop-filter:blur(8px)}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 10px var(--accent2);animation:breath 2.4s infinite}
+@keyframes breath{0%,100%{opacity:.5}50%{opacity:1}}
+header .t{font-weight:700;letter-spacing:1px}
+header .sub{color:var(--muted);font-size:.8rem;margin-left:auto}
+
+/* 区块标题 */
+.sec{display:flex;align-items:center;gap:10px;margin:26px 18px 12px}
+.sec::before{content:"";width:4px;height:18px;background:var(--accent);border-radius:2px}
+.sec h2{font-size:1.05rem;margin:0;letter-spacing:1px}
+.sec .en{color:var(--muted);font-size:.7rem;letter-spacing:2px;margin-left:auto}
+
+/* 地图 */
+.map{padding:0 18px}
+.levels{display:grid;gap:12px}
+.lv{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;transition:.2s}
+.lv:active{transform:scale(.98)}
+.lv.done{border-color:var(--good)}
+.lv .no{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:1.2rem;background:var(--bg2);border:1px solid var(--line);color:var(--accent)}
+.lv.done .no{color:var(--good)}
+.lv .info{flex:1}.lv .name{font-weight:700;font-size:1.02rem}.lv .type{font-size:.75rem;color:var(--muted);margin-top:2px}
+.lv .st{font-size:.72rem;color:var(--muted)}
+.lv.done .st{color:var(--good)}
+
+/* ===== 视频卡片（题目动画 / 推理动画 通用） ===== */
+.video{margin:0 18px;background:#000;border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+.video .screen{position:relative;height:340px;background:radial-gradient(120% 100% at 50% 0%,#14161d 0%,#08090c 70%);overflow:hidden}
+/* 开场黑场标题卡 */
+.titlecard{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#050506;z-index:6;transition:opacity .8s}
+.titlecard .big{font-size:2rem;font-weight:900;color:#e8e2d6;letter-spacing:2px;text-shadow:0 0 30px rgba(192,57,43,.5)}
+.titlecard .big em{font-style:normal;color:var(--red)}
+.titlecard .start{margin-top:18px;color:#fff;font-weight:800;letter-spacing:8px;font-size:1rem;opacity:.85}
+.titlecard .tapstart{margin-top:26px;color:var(--accent);font-size:.85rem;border:1px solid var(--accent);padding:10px 22px;border-radius:99px;cursor:pointer;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(212,162,74,.4)}50%{box-shadow:0 0 0 12px rgba(212,162,74,0)}}
+.titlecard{cursor:pointer}
+.titlecard.hide{opacity:0;pointer-events:none}
+/* 场景内的道具/角色层 */
+.scene{position:absolute;inset:0}
+/* 底部字幕 */
+.subtitle{position:absolute;left:0;right:0;bottom:0;padding:16px 20px 18px;background:linear-gradient(0deg,rgba(0,0,0,.9),transparent);z-index:5;min-height:66px;display:flex;align-items:flex-end}
+.subtitle .txt{font-size:1.05rem;line-height:1.6;text-shadow:0 1px 6px #000}
+.subtitle .txt b{color:var(--accent)}
+/* 控制条 */
+.vctrl{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#0a0b0f;border-top:1px solid var(--line)}
+.vctrl .pb{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#161206;border:none;font-size:1rem;display:grid;place-items:center;cursor:pointer;flex-shrink:0}
+.vctrl .prog{flex:1;height:6px;background:#1a1c22;border-radius:99px;position:relative;cursor:pointer}
+.vctrl .prog>i{position:absolute;left:0;top:0;bottom:0;width:0%;background:var(--accent);border-radius:99px}
+.vctrl .thumb{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 0 6px #000}
+.vctrl .spd,.vctrl .vo{font-size:.72rem;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:99px;cursor:pointer;background:none;white-space:nowrap}
+.vctrl .vo.on{color:var(--accent);border-color:var(--accent)}
+.vctrl .tc{font-size:.7rem;color:var(--muted);min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* 角色（连环画小人） */
+.actor{position:absolute;bottom:38px;transition:all .6s cubic-bezier(.2,.8,.2,1);text-align:center}
+.actor .bubble{position:absolute;bottom:100%;left:50%;transform:translateX(-50%) scale(0);background:#fff;color:#111;
+  padding:8px 14px;border-radius:14px;font-size:.85rem;font-weight:600;white-space:nowrap;margin-bottom:8px;
+  transition:transform .3s;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.actor .bubble::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#fff}
+.actor .bubble.show{transform:translateX(-50%) scale(1)}
+.actor .figure{font-size:3.2rem;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));transition:.4s}
+.actor .nm{font-size:.78rem;color:#fff;background:rgba(0,0,0,.5);padding:2px 10px;border-radius:99px;margin-top:2px;display:inline-block}
+.actor.dim{opacity:.3;filter:grayscale(.7)}
+.actor.focus .figure{transform:scale(1.18)}
+.actor.focus .nm{background:var(--accent);color:#161206;font-weight:700}
+/* 道具层 */
+.prop{position:absolute;transition:all .6s}
+/* 高亮框 */
+.spotlight{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;transition:.5s;background:radial-gradient(200px 200px at var(--sx,50%) var(--sy,50%),transparent 30%,rgba(0,0,0,.7) 75%)}
+.spotlight.on{opacity:1}
+
+/* 选项 */
+.opts{display:grid;gap:10px;margin:14px 18px 0}
+.opt{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;cursor:pointer;font-size:1rem;transition:.15s;text-align:left;color:var(--fg);width:100%}
+.opt:hover{border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:rgba(90,160,106,.12)}
+.opt.wrong{border-color:var(--accent2);background:rgba(192,57,43,.1)}
+.opt:disabled{cursor:default}
+
+/* 演算纸 */
+.notes{margin:14px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.notes-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;user-select:none}
+.notes-head .tt{font-weight:700;font-size:.95rem}
+.notes-head .tip{margin-left:auto;font-size:.72rem;color:var(--muted)}
+.notes-head .arrow{color:var(--muted);transition:.25s}
+.notes.open .notes-head .arrow{transform:rotate(180deg)}
+.notes-body{display:none;padding:0 16px 14px}
+.notes.open .notes-body{display:block}
+.notes textarea{width:100%;min-height:110px;background:#0d0f13;border:1px solid var(--line);border-radius:10px;color:var(--fg);padding:12px;font-size:.95rem;line-height:1.7;resize:vertical;outline:none;font-family:inherit}
+.notes textarea:focus{border-color:var(--accent)}
+.notes .foot{display:flex;gap:8px;margin-top:8px;align-items:center}
+.notes .saved{font-size:.7rem;color:var(--good)}
+.notes .clr{margin-left:auto;font-size:.72rem;color:var(--muted);background:none;border:1px solid var(--line);padding:4px 12px;border-radius:99px;cursor:pointer}
+
+/* 完整文字流程 */
+.fulltext{margin:14px 18px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fulltext-head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.fulltext-head .tt{font-weight:700;font-size:.95rem;color:var(--accent)}
+.fulltext-head .arrow{margin-left:auto;color:var(--muted);transition:.25s}
+.fulltext.open .fulltext-head .arrow{transform:rotate(180deg)}
+.fulltext-body{display:none;padding:0 18px 16px}
+.fulltext.open .fulltext-body{display:block}
+.fstep{display:flex;gap:12px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.fstep:last-child{border:none}
+.fstep .n{min-width:26px;height:26px;border-radius:50%;background:var(--bg2);border:1px solid var(--accent);color:var(--accent);display:grid;place-items:center;font-size:.82rem;font-weight:700;flex-shrink:0}
+.fstep .s{flex:1;font-size:.98rem;line-height:1.8}
+.fstep .s b{color:var(--accent)}
+
+/* 启迪卡 */
+.insight{margin:14px 18px 0;background:linear-gradient(135deg,#171410,#101218);border:1px solid var(--accent);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.insight::before{content:"💡";position:absolute;right:14px;top:12px;font-size:1.6rem;opacity:.3}
+.insight .ih{font-size:.72rem;letter-spacing:5px;color:var(--accent);margin-bottom:10px}
+.insight .it{font-size:1.05rem;line-height:1.9}
+.insight .row{display:flex;gap:10px;margin-top:16px}
+.btn{background:var(--accent);color:#161206;border:none;font-weight:700;border-radius:12px;padding:13px 20px;font-size:1rem;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn .en{display:block;font-size:.66rem;font-weight:400;opacity:.7}
+.insight .row .btn{flex:1}
+
+/* 分享卡预览（模拟生成的好看卡片） */
+.sharecard{display:none;margin:16px 18px;background:linear-gradient(160deg,#1a1408,#0c0d12 70%);border:1px solid var(--accent);border-radius:18px;padding:24px;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(212,162,74,.15)}
+.sharecard.on{display:block;animation:up .5s}
+@keyframes up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.sharecard .brand{font-size:.7rem;letter-spacing:4px;color:var(--muted)}
+.sharecard .q{font-size:1.25rem;font-weight:800;line-height:1.7;margin:12px 0}
+.sharecard .q em{font-style:normal;color:var(--accent)}
+.sharecard .gold{font-size:.8rem;color:var(--muted);border-left:3px solid var(--accent);padding-left:12px;margin:14px 0;line-height:1.8}
+.sharecard .foot{display:flex;align-items:flex-end;gap:14px;margin-top:16px}
+.sharecard .qr{width:92px;height:92px;background:#fff;border-radius:10px;padding:8px;flex-shrink:0}
+.sharecard .qr img{width:100%;height:100%;display:block}
+.sharecard .scan{font-size:.72rem;color:var(--muted);line-height:1.7}
+.sharecard .scan b{color:var(--fg)}
+.sharecard .stamp{position:absolute;top:18px;right:18px;width:70px;height:70px;border:2px solid var(--red);border-radius:50%;display:grid;place-items:center;color:var(--red);font-weight:800;font-size:.8rem;transform:rotate(12deg);opacity:.85}
+
+.btn.block{width:100%;margin-top:14px}
+.verdict{margin:16px 18px 0;padding:14px 18px;border-radius:12px;font-weight:700;display:none}
+.verdict.on{display:block}
+.verdict.win{background:rgba(90,160,106,.12);border:1px solid var(--good);color:var(--good)}
+.verdict.lose{background:rgba(192,57,43,.1);border:1px solid var(--accent2);color:var(--accent2)}
+.backrow{padding:16px 18px 30px}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+footer{padding:20px;text-align:center;color:var(--muted);font-size:.75rem}
+</style>
+</head>
+<body>
+<header><span class="dot"></span><span class="t">思维死局</span><span class="sub">动画剧场 · 连环画演绎</span></header>
+
+<!-- 地图 -->
+<section class="map" id="map">
+  <div class="sec"><h2>选择你的死局</h2><span class="en">CHOOSE</span></div>
+  <div class="levels" id="levels"></div>
+</section>
+
+<!-- 题目页 -->
+<section class="game" id="game" style="display:none">
+
+  <!-- 第一部分：题目（文字 + 动画剧场 + 语音） -->
+  <div class="sec"><h2>① 题目</h2><span class="en">THE PUZZLE</span></div>
+  <div class="map" style="padding:0 18px 0">
+    <div class="pbody" id="pBody" style="background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent2);border-radius:0 14px 14px 0;padding:18px;font-size:1.05rem;line-height:1.95"></div>
+  </div>
+  <div class="video" id="introVideo">
+    <div class="screen">
+      <div class="scene" id="introScene"></div>
+      <div class="titlecard" id="introCard"><div class="big" id="introBig"></div><div class="start">START</div><div class="tapstart">▶ 点击开始</div></div>
+      <div class="subtitle"><div class="txt" id="introSub"></div></div>
+    </div>
+    <div class="vctrl" data-p="intro">
+      <button class="pb" id="introPlay">▶</button>
+      <div class="prog" id="introProg"><i></i><div class="thumb"></div></div>
+      <button class="spd" id="introSpd">1x</button>
+      <button class="vo on" id="introVo">🔊 语音</button>
+      <span class="tc" id="introTc">0:00</span>
+    </div>
+  </div>
+
+  <!-- 第二部分：选项 + 演算纸 -->
+  <div class="sec"><h2>② 你的答案</h2><span class="en">YOUR CALL</span></div>
+  <div class="opts" id="inputArea"></div>
+  <div class="verdict" id="verdict"></div>
+  <div class="notes" id="notes">
+    <div class="notes-head" id="notesHead"><span class="ic">✏️</span><span class="tt">我的演算纸</span><span class="tip">随手记，帮助思考</span><span class="arrow">▾</span></div>
+    <div class="notes-body">
+      <textarea id="noteText" placeholder="在这里随手推演、列条件……"></textarea>
+      <div class="foot"><span class="saved" id="savedTip"></span><button class="clr" id="clrNote">清空</button></div>
+    </div>
+  </div>
+
+  <!-- 第三部分：完整推理（动画版 + 文字版） -->
+  <div id="reasonWrap" style="display:none">
+    <div class="sec"><h2>③ 完整推理</h2><span class="en">THE LOGIC</span></div>
+    <div class="video" id="reasonVideo">
+      <div class="screen">
+        <div class="scene" id="reasonScene"></div>
+        <div class="titlecard hide" id="reasonCard"><div class="big">推 理</div><div class="start">LOGIC</div><div class="tapstart">▶ 点击开始</div></div>
+        <div class="subtitle"><div class="txt" id="reasonSub"></div></div>
+      </div>
+      <div class="vctrl" data-p="reason">
+        <button class="pb" id="reasonPlay">▶</button>
+        <div class="prog" id="reasonProg"><i></i><div class="thumb"></div></div>
+        <button class="spd" id="reasonSpd">1x</button>
+        <button class="vo on" id="reasonVo">🔊 语音</button>
+        <span class="tc" id="reasonTc">0:00</span>
+      </div>
+    </div>
+    <div class="fulltext" id="fulltext">
+      <div class="fulltext-head" id="fulltextHead"><span class="tt">📖 文字版完整流程</span><span class="arrow">▾</span></div>
+      <div class="fulltext-body" id="fulltextBody"></div>
+    </div>
+  </div>
+
+  <!-- 第四部分：启迪 + 分享卡 -->
+  <div id="insightWrap" style="display:none">
+    <div class="sec"><h2>④ 对生活的启迪</h2><span class="en">TAKEAWAY</span></div>
+    <div class="insight">
+      <div class="ih">— 带 走 这 句 —</div>
+      <div class="it" id="insightText"></div>
+      <div class="row">
+        <button class="btn ghost" id="insightVoBtn">🔊 听启迪</button>
+        <button class="btn" id="makeCard">📸 生成分享卡</button>
+      </div>
+    </div>
+    <div class="sharecard" id="shareCard">
+      <div class="stamp">已破解</div>
+      <div class="brand">思维死局 · MIND GAME</div>
+      <div class="q" id="cardQ"></div>
+      <div class="gold" id="cardInsight"></div>
+      <div class="foot">
+        <div class="qr"><img id="qrImg" alt="二维码"></div>
+        <div class="scan">扫码进局<br><b>试试你能活过第几关</b><br>🔊 卡片带语音</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="backrow"><button class="btn ghost block" onclick="backMap()">← 返回地图</button></div>
+</section>
+
+<footer>原型 V5 · 连环画动画剧场 + 语音 + 分享卡</footer>
+
+<script>
+/* ================= 数据 ================= */
+const LEVELS=[
+{id:1,type:"博弈论",tag:"海盗分金",title:"五个海盗分100枚金币",theme:"分 金 死 局",anim:"pirate",
+ body:`5 个海盗分 <b>100 枚金币</b>，按 A→B→C→D→E 顺序提方案。每提一个方案，所有人投票，<b>半数或以上同意就通过</b>，否则提方案的人被扔进海里，换下一个人提。海盗都<b>绝对聪明、绝对贪婪、都想活命</b>。<br><b>你是 A，最多能给自己留多少金币，还能活命？</b>`,
+ options:["100 枚全给自己","97 枚（自己留 97）","51 枚（自己留 51）","33 枚（自己留 33）"],
+ answer:1, ansText:"97 枚",
+ insight:"真正的高手，不是争眼前的多少，而是能<b>倒推出每个人的底线</b>。谈判、竞争、做决策时——站在最后一幕往前想，你就掌握了主动权。",
+ fullsteps:[
+  "<b>倒着想</b>：只剩 D、E 两人时，D 提“自己 100、给 E 0”，D 一票就够半数，E 什么都拿不到。",
+  "<b>回到 C</b>：C 只要给 E 1 枚，E 就比“给 D 时得 0”强，会投 C。所以 C 给自己 99、给 E 1。",
+  "<b>回到 B</b>：B 只要给 D 1 枚，D 就会投 B（否则 D 面对 C 得 0）。B 给自己 99、给 D 1。",
+  "<b>回到 A</b>：A 需要再拉 2 票。给 C 1 枚（C 面对 B 得 0）、给 E 2 枚（E 面对 B 得 1），C、E 就会投 A。",
+  "<b>结论</b>：A 给自己留 100 − 1 − 2 = <b>97 枚</b>，方案稳过。"
+ ]},
+{id:2,type:"概率陷阱",tag:"三门问题",title:"换门，还是不换？",theme:"换 门 抉 择",anim:"door",
+ body:`三扇门后，一扇是 <b>跑车</b>，两扇是山羊。你选了 <b>1 号门</b>。主持人（他知道答案）打开了 <b>3 号门</b>——是山羊。他问你：“要不要换成 2 号门？”<br><b>换，中奖概率更高，还是不换一样？</b>`,
+ options:["换，胜率变成 2/3","不换，坚持 1 号门","换不换都一样，都是 1/2","换，但只变成 1/2"],
+ answer:0, ansText:"换！胜率 1/3 → 2/3",
+ insight:"我们的直觉常被“看上去一半一半”骗了。<b>谁掌握了信息，谁就改变了概率。</b>下次做选择前，先问一句：对方是不是知道我不知道的事？",
+ fullsteps:[
+  "你最初选 1 号门，中奖概率 <b>1/3</b>；车在另外两扇门的概率合起来是 <b>2/3</b>。",
+  "主持人<b>知道答案</b>，他打开的是“有山羊”的门——这不是随机动作。",
+  "他没改变你最初的 1/3；他把另外两扇门的 2/3，<b>集中到了剩下的 2 号门上</b>。",
+  "所以换到 2 号门，胜率 <b>2/3</b>；不换，永远 1/3。",
+  "关键：主持人是<b>被迫开羊门</b>的——这个“被迫”，就是信息。"
+ ]},
+{id:3,type:"巧思",tag:"反直觉",title:"两炷香，烧出 45 分钟",theme:"香 火 谜 题",anim:"incense",
+ body:`你有 <b>两炷香</b>，每炷烧完正好 <b>1 小时</b>。但香烧得<b>不均匀</b>，不能用“烧一半就是 30 分钟”来算。没有任何计时工具。<br><b>怎么用这两炷香，精确量出 45 分钟？</b>`,
+ options:["点 A 的两头 + B 的一头，A 烧完再点 B 的另一头","两炷都点一头，看着烧","把一炷掰成四段烧","香不均匀就做不到"],
+ answer:0, ansText:"两头一起烧",
+ insight:"解不开的难题，往往是因为你死磕一个维度。<b>把障碍本身（不均匀）用操作（两头烧）直接抵消</b>，问题就消失了。换个维度，死局就活了。",
+ fullsteps:[
+  "<b>关键突破</b>：一炷香从两头同时烧，不管多不均匀，正好 <b>30 分钟</b>烧完。",
+  "<b>第 0 分钟</b>：点燃 A 的两头，同时点燃 B 的一头。",
+  "<b>第 30 分钟</b>：A 烧完。这时 B 已烧掉 30 分钟，还剩一半的量。",
+  "<b>立刻点燃 B 的另一头</b>：剩下的 B 两头烧，<b>15 分钟</b>烧完。",
+  "<b>结论</b>：30 + 15 = <b>45 分钟</b>，精确搞定。"
+ ]}
+];
+
+/* ================= 状态 ================= */
+let done=new Set(),cur=null,answered=false;
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ================= TTS 语音 ================= */
+let voiceOn={intro:true,reason:true};
+function speak(text,prefix){
+  if(!voiceOn[prefix]) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text.replace(/<[^>]+>/g,''));
+    u.lang='zh-CN'; u.rate=1.0; u.pitch=0.9;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function stopSpeak(){ try{speechSynthesis.cancel();}catch(e){} }
+
+/* ================= 通用播放器 ================= */
+function makePlayer(prefix,onTick){
+  const P={frames:[],idx:0,timer:null,playing:false,speed:1,stepMs:1900,
+    load(f){this.frames=f;this.idx=0;this.playing=false;this.ui();},
+    goto(i,auto){ this.idx=Math.max(0,Math.min(i,this.frames.length-1));
+      clearTimeout(this.timer); stopSpeak();
+      for(let j=0;j<=this.idx;j++) this.frames[j].apply(j===this.idx);
+      this.ui();
+      if(auto!==false){this.playing=true;this.sched();$(prefix+'Play').textContent='⏸';}
+      else{this.playing=false;$(prefix+'Play').textContent='▶';} },
+    sched(){ clearTimeout(this.timer); if(!this.playing)return;
+      this.timer=setTimeout(()=>{ if(this.idx<this.frames.length-1){this.idx++;this.goto(this.idx,true);}
+        else{this.playing=false;$(prefix+'Play').textContent='↻';this.ui();} }, this.stepMs/this.speed); },
+    toggle(){ if(this.idx>=this.frames.length-1&&!this.playing){this.goto(0,true);return;}
+      if(this.playing){this.playing=false;clearTimeout(this.timer);stopSpeak();$(prefix+'Play').textContent='▶';}
+      else{this.playing=true;this.sched();$(prefix+'Play').textContent='⏸';} this.ui(); },
+    setSpeed(s){this.speed=s;if(this.playing)this.sched();},
+    ui(){ const pct=this.frames.length>1?(this.idx/(this.frames.length-1))*100:0;
+      document.querySelector('#'+prefix+'Prog i').style.width=pct+'%';
+      document.querySelector('#'+prefix+'Prog .thumb').style.left=pct+'%';
+      $(prefix+'Tc').textContent=(this.idx+1)+'/'+this.frames.length; }
+  };
+  $(prefix+'Play').onclick=()=>P.toggle();
+  const spds=[1,1.25,1.5,0.75]; let si=0;
+  $(prefix+'Spd').onclick=()=>{ si=(si+1)%spds.length; P.setSpeed(spds[si]); $(prefix+'Spd').textContent=spds[si]+'x'; };
+  $(prefix+'Prog').onclick=e=>{ const r=$(prefix+'Prog').getBoundingClientRect();
+    const ratio=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    P.goto(Math.round(ratio*(P.frames.length-1)),P.playing); };
+  $(prefix+'Vo').onclick=()=>{ voiceOn[prefix]=!voiceOn[prefix];
+    $(prefix+'Vo').classList.toggle('on',voiceOn[prefix]);
+    $(prefix+'Vo').textContent=voiceOn[prefix]?'🔊 语音':'🔇 静音';
+    if(!voiceOn[prefix]) stopSpeak(); };
+  return P;
+}
+const introP=makePlayer('intro'), reasonP=makePlayer('reason');
+$('introPlay').onclick=()=>{ const c=$('introCard'); if(c && !c.classList.contains('hide')){ startIntro(); } else { introP.toggle(); } };
+
+/* ================= 场景渲染（连环画小人） ================= */
+function actorEl(id,emoji,name,x){
+  return `<div class="actor" id="${id}" style="left:${x}%">
+    <div class="bubble" id="${id}_b"></div>
+    <div class="figure">${emoji}</div><div class="nm">${name}</div></div>`;
+}
+function setSub(prefix,txt,speakText){ $(prefix+'Sub').innerHTML=txt; if(speakText)speak(speakText,prefix); }
+function bubble(id,txt){ const b=$(id+'_b'); if(!b)return; b.textContent=txt; b.classList.add('show'); }
+function unbubble(id){ const b=$(id+'_b'); if(b)b.classList.remove('show'); }
+function focusActor(id){ document.querySelectorAll('#reasonScene .actor, #introScene .actor').forEach(a=>{a.classList.remove('focus');}); if(id&&$(id))$(id).classList.add('focus'); }
+
+/* ===== 海盗分金：题目动画（铺垫） ===== */
+function pirateIntroFrames(prefix){
+  const S=$(prefix+'Scene');
+  S.innerHTML=`
+    ${actorEl('iA','🧑‍✈️','A (你)',6)}${actorEl('iB','🧔','B',24)}${actorEl('iC','👨','C',42)}${actorEl('iD','🧓','D',60)}${actorEl('iE','👴','E',78)}
+    <div class="prop" style="top:24px;left:50%;transform:translateX(-50%);font-size:2rem">💰<span style="font-size:.9rem;color:var(--accent);vertical-align:middle">×100</span></div>`;
+  return [
+    {apply:()=>{ setSub(prefix,"5 个海盗，要分 <b>100 枚金币</b>。","五个海盗，要分一百枚金币。"); }},
+    {apply:()=>{ focusActor('iA'); setSub(prefix,"规则：从 A 开始提方案，<b>半数同意就过</b>，否则——扔进海里。","规则是，从 A 开始提方案，半数同意就通过，否则，扔进海里。"); }},
+    {apply:()=>{ bubble('iA','怎么分才能活命？'); setSub(prefix,"每个人都<b>绝对聪明、绝对贪婪、都想活命</b>。","每个人都绝对聪明、绝对贪婪，而且，都想活命。"); }},
+    {apply:()=>{ setSub(prefix,"你是 A。你最多能给自己留多少，还能活命？","你是 A。你最多能给自己留多少金币，还能活命？"); }}
+  ];
+}
+/* ===== 海盗分金：推理动画 ===== */
+function pirateReasonFrames(prefix){
+  const S=$(prefix+'Scene');
+  S.innerHTML=`${actorEl('rA','🧑‍✈️','A',6)}${actorEl('rB','🧔','B',24)}${actorEl('rC','👨','C',42)}${actorEl('rD','🧓','D',60)}${actorEl('rE','👴','E',78)}
+    <div class="prop" style="top:20px;left:50%;transform:translateX(-50%);font-size:1.6rem">💰×100</div>`;
+  const kill=n=>{const e=$('r'+n);if(e)e.classList.add('dim');};
+  const say=(n,t)=>{unbubbleAll();bubble('r'+n,t);focusActor('r'+n);};
+  const unbubbleAll=()=>['A','B','C','D','E'].forEach(n=>unbubble('r'+n));
+  return [
+    {apply:()=>{ setSub(prefix,"用<b>倒推法</b>。先假设只剩最后两人 D、E……","我们用倒推法。先假设，只剩最后两个人，D 和 E。"); focusActor(null); }},
+    {apply:()=>{ ['A','B','C'].forEach(kill); say('D','我 100，你 0'); setSub(prefix,"只剩 D、E。D 说：我拿 100，E 拿 0。D 自己一票就够半数。","只剩 D 和 E。D 说，我拿一百，你拿零。D 自己一票，就够半数。"); }},
+    {apply:()=>{ say('E','完了，我 0'); setSub(prefix,"E 一枚都拿不到——这决定了后面每个人的“底线”。","E 一枚都拿不到。这，就决定了后面每个人的底线。"); }},
+    {apply:()=>{ $('rC').classList.remove('dim'); say('C','给 E 1，他就投我'); setSub(prefix,"回到 C。C 只要给 E 1 枚，E 就比拿 0 强，会投 C。C 自己留 99。","回到 C。C 只要给 E 一枚，E 就比拿零强，会投 C。C 自己留九十九。"); }},
+    {apply:()=>{ $('rB').classList.remove('dim'); say('B','给 D 1，他就投我'); setSub(prefix,"回到 B。B 只要给 D 1 枚，D 就会投 B。B 自己留 99。","回到 B。B 只要给 D 一枚，D 就会投 B。B 自己留九十九。"); }},
+    {apply:()=>{ say('A','给 C 1、给 E 2'); setSub(prefix,"回到 A。A 要再拉 2 票：给 C 1 枚、给 E 2 枚，他们就投 A。","回到 A。A 只要再给两个人一点点：给 C 一枚，给 E 两枚，他们就会投 A。"); }},
+    {apply:()=>{ say('A','我留 97，过！'); setSub(prefix,"<b style='color:var(--accent)'>A 留 97 枚，方案通过！</b>","A 给自己留九十七枚，方案，通过！"); }}
+  ];
+}
+/* 门 / 香 的题目+推理（简化，复用同一套框架，先返回文字帧） */
+function genericFrames(prefix,steps){
+  const S=$(prefix+'Scene');
+  S.innerHTML=`<div style="position:absolute;inset:0;display:grid;place-items:center;font-size:4rem;opacity:.5">🎬</div>`;
+  return steps.map(s=>({apply:()=>setSub(prefix,s[0],s[1])}));
+}
+
+/* ================= 打开关卡 ================= */
+function renderMap(){
+  const el=$('levels'); el.innerHTML='';
+  LEVELS.forEach(lv=>{ const d=document.createElement('div');
+    d.className='lv'+(done.has(lv.id)?' done':'');
+    d.innerHTML=`<div class="no">${done.has(lv.id)?'✓':lv.id}</div>
+      <div class="info"><div class="name">${lv.title}</div><div class="type">${lv.type} · ${lv.tag}</div></div>
+      <div class="st">${done.has(lv.id)?'已破':'开始'}</div>`;
+    d.onclick=()=>openLevel(lv); el.appendChild(d); });
+}
+function openLevel(lv){
+  cur=lv; answered=false;
+  $('map').style.display='none'; $('game').style.display='block';
+  $('pBody').innerHTML=lv.body;
+  $('verdict').className='verdict'; $('verdict').textContent='';
+  $('reasonWrap').style.display='none'; $('insightWrap').style.display='none';
+  $('shareCard').classList.remove('on');
+  $('introBig').innerHTML='“'+lv.theme.split('').join('')+'”'.replace(/(.)/g,'$1');
+  $('introBig').textContent='“'+lv.theme+'”';
+  renderInput(lv); renderNotes(lv); renderFulltext(lv);
+  buildAnims(lv);
+  window.scrollTo(0,0);
+}
+function buildAnims(lv){
+  let introF,reasonF;
+  if(lv.anim==='pirate'){ introF=pirateIntroFrames('intro'); reasonF=pirateReasonFrames('reason'); }
+  else{
+    introF=genericFrames('intro',[[ "看题。","看题。"],[lv.title,lv.title]]);
+    reasonF=genericFrames('reason',lv.fullsteps.map((s,i)=>[s.replace(/<[^>]+>/g,' '),s.replace(/<[^>]+>/g,'')]));
+  }
+  introP.load(introF); reasonP.load(reasonF);
+  // 显示开场标题卡，点击（或点播放键）开始
+  const card=$('introCard'); card.classList.remove('hide');
+  card.onclick=()=>startIntro();
+  $('introSub').textContent=''; $('reasonSub').textContent='';
+}
+function startIntro(){
+  const card=$('introCard');
+  if(card.classList.contains('hide')){ introP.toggle(); return; }
+  card.classList.add('hide');
+  introP.goto(0,true);
+}
+/* 选项 */
+function renderInput(lv){
+  const g=$('inputArea'); g.innerHTML='';
+  lv.options.forEach((op,i)=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=op;
+    b.onclick=()=>choose(lv,i,b); g.appendChild(b); });
+}
+function renderFulltext(lv){
+  $('fulltextBody').innerHTML=lv.fullsteps.map((s,i)=>`<div class="fstep"><div class="n">${i+1}</div><div class="s">${s}</div></div>`).join('');
+}
+$('fulltextHead').onclick=()=>$('fulltext').classList.toggle('open');
+/* 演算纸 */
+function renderNotes(lv){ const k='note_lv'+lv.id; $('noteText').value=localStorage.getItem(k)||''; $('noteText').dataset.key=k; $('notes').classList.remove('open'); }
+$('notesHead').onclick=()=>$('notes').classList.toggle('open');
+$('noteText').addEventListener('input',e=>{ localStorage.setItem(e.target.dataset.key,e.target.value);
+  $('savedTip').textContent='已自动保存 ✓'; clearTimeout($('savedTip')._t); $('savedTip')._t=setTimeout(()=>$('savedTip').textContent='',1500); });
+$('clrNote').onclick=()=>{ const k=$('noteText').dataset.key; if(confirm('清空这关的演算纸？')){$('noteText').value='';localStorage.removeItem(k);} };
+
+/* 作答 → 揭晓推理 + 启迪 */
+function choose(lv,i,btn){
+  if(answered)return; answered=true;
+  const win=i===lv.answer;
+  document.querySelectorAll('.opt').forEach((b,bi)=>{ b.disabled=true; if(bi===lv.answer)b.classList.add('right'); });
+  const v=$('verdict');
+  if(win){ done.add(lv.id); v.className='verdict win on'; v.textContent='✓ 你想对了！下面是完整推理——';
+    if(navigator.vibrate)navigator.vibrate([70,40,70]);
+  } else { btn.classList.add('wrong'); v.className='verdict lose on'; v.textContent='✗ 这次没想到。看一遍下面的动画推理就懂了——';
+    document.querySelector('.pbody')?.classList?.add('shake'); }
+  renderMap();
+  setTimeout(()=>{ $('reasonWrap').style.display='block'; $('insightWrap').style.display='block';
+    $('insightText').innerHTML=lv.insight;
+    $('reasonCard').classList.add('hide');
+    reasonP.goto(0,true);
+    $('reasonWrap').scrollIntoView({behavior:'smooth',block:'start'});
+  }, 700);
+}
+/* 启迪语音 */
+$('insightVoBtn').onclick=()=>{ speak(cur?cur.insight:'','reason'); };
+/* 生成分享卡 */
+$('makeCard').onclick=async ()=>{
+  if(!cur)return;
+  $('cardQ').innerHTML='“'+cur.title+'”';
+  $('cardInsight').innerHTML=cur.insight;
+  // 二维码：用公共 API 生成，指向游戏链接（原型期先用占位 URL）
+  const url=encodeURIComponent('https://mindgame.app/play?from=share&lv='+cur.id);
+  $('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=200x200&qzone=1&data='+url;
+  $('shareCard').classList.add('on');
+  $('shareCard').scrollIntoView({behavior:'smooth',block:'center'});
+  if(navigator.vibrate)navigator.vibrate(60);
+};
+function backMap(){ introP.playing=false; reasonP.playing=false; stopSpeak(); clearTimeout(introP.timer); clearTimeout(reasonP.timer);
+  $('game').style.display='none'; $('map').style.display='block'; renderMap(); }
+renderMap();
+</script>
+</body>
+</html>
