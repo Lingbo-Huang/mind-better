@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#14161c;display:grid;place-items:center;min-height:100vh;font-family:sans-serif}
+.card{width:640px;background:#14161c;padding:30px}
+h2{color:#ffd23f;text-align:center;font-size:24px;letter-spacing:2px;margin-bottom:24px}
+.row{display:flex;justify-content:center;gap:20px;align-items:flex-end}
+.ch{text-align:center}
+.body{width:84px;height:120px;border-radius:16px;position:relative;margin:0 auto}
+.body::before{content:"";position:absolute;top:-32px;left:50%;transform:translateX(-50%);width:64px;height:64px;border-radius:50%}
+.eye{position:absolute;top:-14px;width:8px;height:8px;background:#14161c;border-radius:50%}
+.b1{background:#ffd23f}.b1::before{background:#ffd23f}
+.b2{background:#ff5a5a}.b2::before{background:#ff5a5a}
+.b3{background:#4a9dff}.b3::before{background:#4a9dff}
+.e1{left:calc(50% - 18px)}.e2{left:calc(50% + 10px)}
+.nm{color:#fff;font-size:13px;margin-top:10px;font-weight:bold}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;margin-top:4px;color:#14161c;font-weight:bold}
+</style></head><body><div class="card">
+<h2>CHARACTERS</h2>
+<div class="row">
+  <div class="ch"><div class="body b1"><div class="eye e1"></div><div class="eye e2"></div></div><div class="nm">海盗头目</div><span class="tag" style="background:#ffd23f">主角</span></div>
+  <div class="ch"><div class="body b2"><div class="eye e1"></div><div class="eye e2"></div></div><div class="nm">对手</div><span class="tag" style="background:#ff5a5a">博弈</span></div>
+  <div class="ch"><div class="body b3"><div class="eye e1"></div><div class="eye e2"></div></div><div class="nm">主持人</div><span class="tag" style="background:#4a9dff">旁白</span></div>
+</div>
+</div></body></html>
